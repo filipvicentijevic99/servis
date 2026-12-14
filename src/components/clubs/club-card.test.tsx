@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { ClubListItem } from "@/server/queries/clubs";
 import { ClubCard } from "./club-card";
+import { ClubGallery } from "@/components/club-details/gallery";
 import { ClubFiltersForm } from "./club-filters";
 import { ClubListLoading } from "./club-list-loading";
 import ClubListError from "@/app/klubovi/error";
@@ -12,7 +13,7 @@ const club: ClubListItem = {
   name: "Test klub",
   city: "Beograd",
   address: "Adresa 1",
-  image: null,
+  images: [],
   surfaces: ["CLAY", "HARD"],
   indoor: false,
   courtCount: 2,
@@ -37,8 +38,7 @@ describe("club cards", () => {
 
   it("renders a supplied photo with descriptive alternative text", () => {
     const image = "https://res.cloudinary.com/demo/image/upload/v1/servis/clubs/c1/court.jpg";
-    const html = renderToStaticMarkup(<ClubCard club={{ ...club, image }} />);
-    // Club photos go through next/image optimization, so the URL is encoded in src.
+    const html = renderToStaticMarkup(<ClubCard club={{ ...club, images: [image] }} />);
     expect(html).toContain(encodeURIComponent(image));
     expect(html).toContain('alt="Teniski tereni kluba Test klub"');
     expect(html).not.toContain("Fotografija nije dostupna");
@@ -48,10 +48,59 @@ describe("club cards", () => {
     const html = renderToStaticMarkup(
       <ClubCard club={{ ...club, surfaces: [], minPrice: null }} />,
     );
-    expect(html).toContain("Fotografija nije dostupna");
+    expect(html).toContain("Ilustrativna fotografija teniskog terena");
     expect(html).toContain("Cena nije dostupna");
     expect(html).toContain("Nema dostupnih podloga");
     expect(html).not.toContain("RSD");
+  });
+
+  it("prefers a valid upload over blank, invalid and illustrative entries", () => {
+    const upload = "https://res.cloudinary.com/servis-fixture/image/upload/court.jpg";
+    const html = renderToStaticMarkup(
+      <ClubCard
+        club={{
+          ...club,
+          images: [" ", "invalid", "/clubs/club-nis.webp", "https://example.test/court.jpg", upload],
+        }}
+      />,
+    );
+    expect(html).toContain(encodeURIComponent(upload));
+    expect(html).toContain('loading="lazy"');
+    expect(html).not.toContain("Ilustrativna fotografija");
+  });
+
+  it.each([
+    "http://res.cloudinary.com/demo/image/upload/court.jpg",
+    "https://example.test/demo/image/upload/court.jpg",
+    "https://res.cloudinary.com.example.test/demo/image/upload/court.jpg",
+    "//res.cloudinary.com/demo/image/upload/court.jpg",
+    "https://res.cloudinary.com:8443/demo/image/upload/court.jpg",
+    "https://user@res.cloudinary.com/demo/image/upload/court.jpg",
+    "https://res.cloudinary.com/demo/image/fetch/https://example.test/court.jpg",
+    "/clubs/unknown.webp",
+    "/api/tereni/court/termini",
+    "/clubs/../file.svg",
+    "data:image/png;base64,invalid",
+  ])("uses the trusted city fallback for unsupported source %s", (image) => {
+    const card = renderToStaticMarkup(<ClubCard club={{ ...club, images: [image] }} />);
+    const gallery = renderToStaticMarkup(
+      <ClubGallery images={[image]} name={club.name} city={club.city} />,
+    );
+    for (const html of [card, gallery]) {
+      expect(html).toContain("%2Fclubs%2Fclub-beograd.webp");
+      expect(html).toContain(">Ilustrativna fotografija teniskog terena</span>");
+      expect(html).not.toContain(encodeURIComponent(image));
+    }
+  });
+
+  it("uses the same city illustration and visible label in cards and empty galleries", () => {
+    const card = renderToStaticMarkup(<ClubCard club={{ ...club, city: "Niš" }} />);
+    const gallery = renderToStaticMarkup(<ClubGallery images={[]} name={club.name} city="Niš" />);
+    for (const html of [card, gallery]) {
+      expect(html).toContain("%2Fclubs%2Fclub-nis.webp");
+      expect(html).toContain('alt=""');
+      expect(html).toContain(">Ilustrativna fotografija teniskog terena</span>");
+    }
   });
 
   it("does not confuse a zero price with a missing price", () => {

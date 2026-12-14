@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import { Building2, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ClubImage } from "@/components/clubs/club-image";
 import { Button } from "@/components/ui/button";
 import { galleryIndex } from "@/lib/club-details";
 
-export function ClubGallery({ images, name }: { images: string[]; name: string }) {
+export function ClubGallery({ images, name, city }: { images: string[]; name: string; city: string }) {
   const [index, setIndex] = useState(0);
-  const [failed, setFailed] = useState<string[]>([]);
-  const src = images[index];
   const move = (direction: number) =>
     setIndex((current) => galleryIndex(current, direction, images.length));
 
@@ -26,27 +24,18 @@ export function ClubGallery({ images, name }: { images: string[]; name: string }
       }}
     >
       <div
-        className="relative aspect-[4/3] bg-muted sm:aspect-[16/7]"
         role="group"
         aria-roledescription="slajd"
         aria-label={images.length ? `${index + 1} od ${images.length}` : "Nema fotografija"}
       >
-        {src && !failed.includes(src) ? (
-          <Image
-            src={src}
-            alt={`${name} — fotografija ${index + 1}`}
-            fill
-            sizes="(max-width: 1152px) 100vw, 1152px"
-            className="object-cover"
-            onError={() => setFailed((current) => [...current, src])}
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-muted-foreground">
-            <Building2 aria-hidden="true" className="size-12" />
-            <p className="font-medium">Fotografija nije dostupna</p>
-            <p className="text-sm">Informacije o klubu i terenima pronađi ispod.</p>
-          </div>
-        )}
+        <ClubImage
+          images={images.slice(index, index + 1)}
+          name={name}
+          city={city}
+          alt={`${name} — fotografija ${index + 1}`}
+          aspectClassName="aspect-[4/3] sm:aspect-[16/7]"
+          sizes="(max-width: 1151px) 100vw, 1120px"
+        />
       </div>
       {images.length > 1 && (
         <div className="flex items-center justify-between gap-3 p-3">
