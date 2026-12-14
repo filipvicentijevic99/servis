@@ -30,11 +30,7 @@ const steps = [
 ];
 
 export default async function Home() {
-  const { items } = await getClubs({
-    page: 1,
-    surface: undefined,
-  });
-  const featured = items.slice(0, 3);
+  const { items: clubs } = await getClubs({ page: 1 }, { paginate: false });
 
   return (
     <main>
@@ -96,11 +92,11 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Featured clubs from the database */}
+      {/* Clubs from the database */}
       <section className="bg-muted/30 px-4 py-20">
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-3xl font-bold">Izdvojeni klubovi</h2>
+            <h2 className="text-3xl font-bold">Teniski klubovi</h2>
 
             <Link
               href="/klubovi"
@@ -111,7 +107,7 @@ export default async function Home() {
             </Link>
           </div>
 
-          {featured.length === 0 ? (
+          {clubs.length === 0 ? (
             <EmptyState
               icon={Building2}
               heading="h3"
@@ -129,7 +125,7 @@ export default async function Home() {
             </EmptyState>
           ) : (
             <div className="grid gap-6 md:grid-cols-3">
-              {featured.map((club) => (
+              {clubs.map((club) => (
                 <Link
                   key={club.id}
                   href={`/klub/${club.slug}`}
