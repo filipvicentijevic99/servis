@@ -10,15 +10,20 @@ const fallbackByCity = new Map([
   ["niš", "/clubs/club-nis.webp"],
 ]);
 const defaultFallback = "/clubs/club-beograd.webp";
-const illustrativePaths = new Set(fallbackByCity.values());
 const illustrationLabel = "Ilustrativna fotografija teniskog terena";
 
 function clubPhotoSource(value: string) {
   const src = value.trim();
-  if (src.startsWith("/") && !src.startsWith("//") && !src.includes("\\")) {
-    if (!illustrativePaths.has(src.split(/[?#]/, 1)[0])) return src;
-  } else if (/^https?:\/\//i.test(src) && URL.canParse(src)) {
-    return src;
+  if (!/^https:\/\//i.test(src) || !URL.canParse(src)) return;
+
+  const url = new URL(src);
+  if (
+    url.origin === "https://res.cloudinary.com" &&
+    !url.username &&
+    !url.password &&
+    /^\/[^/]+\/image\/upload\/.+/.test(url.pathname)
+  ) {
+    return url.href;
   }
 }
 
@@ -41,9 +46,6 @@ export function ClubImage({
   const photo = images.map(clubPhotoSource).find((src) => src && !failed.includes(src));
   const fallback = fallbackByCity.get(city.trim().toLocaleLowerCase("sr-Latn")) ?? defaultFallback;
   const src = photo ?? fallback;
-  // Match the Cloudinary remote pattern in next.config.ts for stored uploads.
-  const remoteUrl = src.startsWith("/") ? null : new URL(src);
-  const unoptimized = remoteUrl !== null && remoteUrl.origin !== "https://res.cloudinary.com";
 
   return (
     <div className={`relative overflow-hidden bg-muted ${aspectClassName}`}>
@@ -59,7 +61,6 @@ export function ClubImage({
             src={src}
             alt={photo ? alt : ""}
             fill
-            unoptimized={unoptimized}
             loading="lazy"
             sizes={sizes}
             className="object-cover"

@@ -57,11 +57,40 @@ describe("club cards", () => {
   it("prefers a valid upload over blank, invalid and illustrative entries", () => {
     const upload = "https://res.cloudinary.com/servis-fixture/image/upload/court.jpg";
     const html = renderToStaticMarkup(
-      <ClubCard club={{ ...club, images: [" ", "invalid", "/clubs/club-nis.webp", upload] }} />,
+      <ClubCard
+        club={{
+          ...club,
+          images: [" ", "invalid", "/clubs/club-nis.webp", "https://example.test/court.jpg", upload],
+        }}
+      />,
     );
     expect(html).toContain(encodeURIComponent(upload));
     expect(html).toContain('loading="lazy"');
     expect(html).not.toContain("Ilustrativna fotografija");
+  });
+
+  it.each([
+    "http://res.cloudinary.com/demo/image/upload/court.jpg",
+    "https://example.test/demo/image/upload/court.jpg",
+    "https://res.cloudinary.com.example.test/demo/image/upload/court.jpg",
+    "//res.cloudinary.com/demo/image/upload/court.jpg",
+    "https://res.cloudinary.com:8443/demo/image/upload/court.jpg",
+    "https://user@res.cloudinary.com/demo/image/upload/court.jpg",
+    "https://res.cloudinary.com/demo/image/fetch/https://example.test/court.jpg",
+    "/clubs/unknown.webp",
+    "/api/tereni/court/termini",
+    "/clubs/../file.svg",
+    "data:image/png;base64,invalid",
+  ])("uses the trusted city fallback for unsupported source %s", (image) => {
+    const card = renderToStaticMarkup(<ClubCard club={{ ...club, images: [image] }} />);
+    const gallery = renderToStaticMarkup(
+      <ClubGallery images={[image]} name={club.name} city={club.city} />,
+    );
+    for (const html of [card, gallery]) {
+      expect(html).toContain("%2Fclubs%2Fclub-beograd.webp");
+      expect(html).toContain(">Ilustrativna fotografija teniskog terena</span>");
+      expect(html).not.toContain(encodeURIComponent(image));
+    }
   });
 
   it("uses the same city illustration and visible label in cards and empty galleries", () => {
