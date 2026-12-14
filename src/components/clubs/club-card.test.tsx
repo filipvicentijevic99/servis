@@ -103,6 +103,15 @@ describe("club cards", () => {
     }
   });
 
+  it("labels Ada's legacy Cloudinary illustration as an illustration", () => {
+    const legacyImage =
+      "https://res.cloudinary.com/s9memwqk/image/upload/v1795042440/servis/clubs/cmwcf9rqj000cccvlwxdt4ofq/29e3338e-e1d0-4bfd-aebc-aa2378cd2634.webp";
+    const html = renderToStaticMarkup(<ClubCard club={{ ...club, images: [legacyImage] }} />);
+    expect(html).toContain("%2Fclubs%2Fclub-beograd.webp");
+    expect(html).toContain(">Ilustrativna fotografija teniskog terena</span>");
+    expect(html).not.toContain(encodeURIComponent(legacyImage));
+  });
+
   it("does not confuse a zero price with a missing price", () => {
     expect(renderToStaticMarkup(<ClubCard club={{ ...club, minPrice: 0 }} />)).toContain("0 RSD");
   });
