@@ -14,7 +14,7 @@ export function ClubCard({ club }: { club: ClubListItem }) {
         className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
         <Card className="h-full pt-0 transition-shadow group-hover:shadow-md">
-          <ClubImage src={club.image} name={club.name} />
+          <ClubImage images={club.images} name={club.name} city={club.city} />
           <CardHeader>
             <h2 className="text-xl font-semibold break-words group-hover:underline">{club.name}</h2>
             <p className="flex items-center gap-2 text-muted-foreground">

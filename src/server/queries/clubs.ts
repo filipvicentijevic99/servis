@@ -16,7 +16,7 @@ export type ClubListItem = {
   name: string;
   city: string;
   address: string;
-  image: string | null;
+  images: string[];
   surfaces: Surface[];
   indoor: boolean;
   courtCount: number;
@@ -83,7 +83,7 @@ export async function getClubs(filters: ClubFilters): Promise<ClubListResult> {
       name: club.name,
       city: club.city,
       address: club.address,
-      image: club.images[0] ?? null,
+      images: club.images,
       surfaces: [...new Set(club.courts.map((court) => court.surface))],
       indoor: club.courts.some((court) => court.indoor),
       courtCount: club.courts.length,

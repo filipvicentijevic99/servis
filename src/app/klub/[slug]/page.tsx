@@ -33,6 +33,7 @@ export default async function ClubPage({ params }: PageProps<"/klub/[slug]">) {
         key={club.id}
         images={club.images.filter((image) => image.trim())}
         name={club.name}
+        city={club.city}
       />
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">

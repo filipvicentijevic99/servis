@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ClubImage } from "@/components/clubs/club-image";
 import Link from "next/link";
 import { ArrowRight, Building2, CalendarDays, MapPin, Search, Trophy } from "lucide-react";
 
@@ -27,12 +27,6 @@ const steps = [
     description: "Rezerviši teren i spremi se za meč.",
     icon: Trophy,
   },
-];
-
-const fallbackImages = [
-  "/clubs/club-beograd.webp",
-  "/clubs/club-novi-sad.webp",
-  "/clubs/club-nis.webp",
 ];
 
 export default async function Home() {
@@ -135,26 +129,19 @@ export default async function Home() {
             </EmptyState>
           ) : (
             <div className="grid gap-6 md:grid-cols-3">
-              {featured.map((club, index) => (
+              {featured.map((club) => (
                 <Link
                   key={club.id}
                   href={`/klub/${club.slug}`}
                   className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
                   <Card className="h-full overflow-hidden pt-0 transition-shadow hover:shadow-md">
-                    <div className="relative h-44 w-full">
-                      <Image
-                        src={club.image ?? fallbackImages[index % fallbackImages.length]}
-                        alt={
-                          club.image
-                            ? `Teniski tereni kluba ${club.name}`
-                            : "Ilustrativna fotografija teniskog terena"
-                        }
-                        fill
-                        sizes="(max-width: 767px) 100vw, 33vw"
-                        className="object-cover"
-                      />
-                    </div>
+                    <ClubImage
+                      images={club.images}
+                      name={club.name}
+                      city={club.city}
+                      sizes="(max-width: 767px) 100vw, (max-width: 1151px) 33vw, 358px"
+                    />
 
                     <CardHeader>
                       <CardTitle className="group-hover:text-primary">{club.name}</CardTitle>
