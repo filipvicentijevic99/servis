@@ -51,17 +51,18 @@ function buildWhere({ city, surface, maxPrice }: ClubFilters): Prisma.ClubWhereI
 /** Club list for the directory and homepage. */
 export async function getClubs(
   filters: ClubFilters,
-  { paginate = true } = {},
+  { limit: pageSize = CLUBS_PAGE_SIZE } = {},
 ): Promise<ClubListResult> {
   const where = buildWhere(filters);
-  const page = paginate ? filters.page : 1;
+  const { page } = filters;
 
   const [total, clubs] = await prisma.$transaction([
     prisma.club.count({ where }),
     prisma.club.findMany({
       where,
       orderBy: [{ city: "asc" }, { name: "asc" }],
-      ...(paginate && { skip: (page - 1) * CLUBS_PAGE_SIZE, take: CLUBS_PAGE_SIZE }),
+      skip: (page - 1) * pageSize,
+      take: pageSize,
       select: {
         id: true,
         slug: true,
@@ -93,7 +94,6 @@ export async function getClubs(
     };
   });
 
-  const pageSize = paginate ? CLUBS_PAGE_SIZE : Math.max(total, 1);
   return {
     items,
     total,

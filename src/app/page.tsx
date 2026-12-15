@@ -30,7 +30,7 @@ const steps = [
 ];
 
 export default async function Home() {
-  const { items: clubs } = await getClubs({ page: 1, surface: undefined }, { paginate: false });
+  const { items: clubs } = await getClubs({ page: 1, surface: undefined }, { limit: 9 });
 
   return (
     <main>
