@@ -11,9 +11,6 @@ const fallbackByCity = new Map([
 ]);
 const defaultFallback = "/clubs/club-beograd.webp";
 const illustrationLabel = "Ilustrativna fotografija teniskog terena";
-// Ada's retained upload is a copy of the bundled Beograd illustration.
-const legacyBeogradIllustration =
-  "/s9memwqk/image/upload/v1795042440/servis/clubs/cmwcf9rqj000cccvlwxdt4ofq/29e3338e-e1d0-4bfd-aebc-aa2378cd2634.webp";
 
 function clubPhotoSource(value: string) {
   const src = value.trim();
@@ -24,7 +21,6 @@ function clubPhotoSource(value: string) {
     url.origin === "https://res.cloudinary.com" &&
     !url.username &&
     !url.password &&
-    url.pathname !== legacyBeogradIllustration &&
     /^\/[^/]+\/image\/upload\/.+/.test(url.pathname)
   ) {
     return url.href;
